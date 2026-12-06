@@ -39,6 +39,7 @@ namespace Game
             // Create hook for callresult
             m_LobbyMatchList = CallResult<LobbyMatchList_t>.Create(OnLobbyMatchList);
             m_LobbyCreated = CallResult<LobbyCreated_t>.Create(OnLobbyCreated);
+            m_LobbyEntered = CallResult<LobbyEnter_t>.Create(OnLobbyEntered);
         }
 
         protected override void Update()
@@ -57,6 +58,12 @@ namespace Game
             SteamMatchmaking.AddRequestLobbyListDistanceFilter(ELobbyDistanceFilter.k_ELobbyDistanceFilterWorldwide);
             //SteamMatchmaking.AddRequestLobbyListStringFilter("gameVersion", "1.0", ELobbyComparison.k_ELobbyComparisonEqual);
             //SteamMatchmaking.AddRequestLobbyListNumericalFilter("slotsAvailable", 1, ELobbyComparison.k_ELobbyComparisonEqualToOrGreaterThan);
+
+            // Clear list
+            foreach (Transform t in buttonContainer.transform)
+            {
+                    Destroy(t.gameObject);
+            }
 
             // Make API call
             SteamAPICall_t requestLobbyAPICall = SteamMatchmaking.RequestLobbyList();
@@ -124,6 +131,33 @@ namespace Game
             buttonContainer.gameObject.SetActive(false);
         }
 
+        private void OnLobbyEntered(LobbyEnter_t callback, bool bIOFailure)
+        {
+            if (bIOFailure)
+            {
+                Debug.LogError("Join lobby fail");
+                buttonContainer.gameObject.SetActive(true);
+                return;
+            }
+            activeLobbyId = new CSteamID(callback.m_ulSteamIDLobby);
+            Debug.Log($"Entered lobby: {activeLobbyId}");
+
+            // get host address to join game
+            string hostAddress = SteamMatchmaking.GetLobbyData(activeLobbyId, "HostAddress");
+
+            if (string.IsNullOrEmpty(hostAddress))
+            {
+                Debug.LogError("Host has not set custom HostAddress data");
+                buttonContainer.gameObject.SetActive(true);
+                return;
+            }
+
+            OnLobbyJoin?.Invoke();
+
+            NetManager.singleton.networkAddress = hostAddress;
+            NetManager.singleton.StartClient();
+        }
+
         public void CreateLobby()
         {
             Debug.Log("Creating lobby...");
@@ -164,6 +198,7 @@ namespace Game
 
             if (NetworkServer.active && NetworkClient.isConnected)
             {
+                Debug.Log("Hosting Stopped; Server Shut Down");
                 NetworkManager.singleton.StopHost();
             }
         }
