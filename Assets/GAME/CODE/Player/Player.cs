@@ -50,6 +50,19 @@ public class Player : NetworkBehaviour
             ShapeChange(1);
     }
 
+    private void OnCollisionEnter(Collision collision)
+    {
+        Player otherPlayer = collision.gameObject.GetComponent<Player>();
+
+        if (this.shapeType == ShapeType.Rock && otherPlayer.shapeType == ShapeType.Paper ||
+            this.shapeType == ShapeType.Paper && otherPlayer.shapeType == ShapeType.Scissors ||
+            this.shapeType == ShapeType.Scissors && otherPlayer.shapeType == ShapeType.Rock)
+            Destroy(this.gameObject);
+
+        if (this.shapeType == otherPlayer.shapeType)
+            Debug.Log("Bonk!");
+    }
+
     private void Movement()
     {
         if (rb.linearVelocity.magnitude <= 30f)
