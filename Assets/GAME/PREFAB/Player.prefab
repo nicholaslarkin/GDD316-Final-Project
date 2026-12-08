@@ -77,7 +77,7 @@ MonoBehaviour:
   syncScale: 0
   onlySyncOnChange: 1
   compressRotation: 1
-  interpolatePosition: 1
+  interpolatePosition: 0
   interpolateRotation: 1
   interpolateScale: 1
   coordinateSpace: 0
@@ -102,7 +102,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3e757d6cc38a04c45b3d9ab19dbb220d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Player
-  moveSpeed: 5
+  syncDirection: 0
+  syncMode: 0
+  syncInterval: 0
+  moveSpeed: 10
   rotationSpeed: 360
   debugSpeed: 0
   rockModel: {fileID: 3859487952255727453}

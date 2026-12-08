@@ -1,3 +1,4 @@
+using Mirror;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -8,7 +9,7 @@ public enum ShapeType
     Scissors = 2,
 }
 
-public class Player : MonoBehaviour
+public class Player : NetworkBehaviour
 {
     [SerializeField] private float moveSpeed;
     [SerializeField] private float rotationSpeed;
@@ -22,6 +23,8 @@ public class Player : MonoBehaviour
     [SerializeField] private GameObject scissorsModel;
 
     private Rigidbody rb;
+
+    [SyncVar(hook = nameof(OnShapeChanged))]
     [SerializeField] private ShapeType shapeType = ShapeType.Rock;
 
     private void Awake()
@@ -59,55 +62,37 @@ public class Player : MonoBehaviour
 
     private void ShapeChange(int directionState)
     {
-        switch (shapeType)
-        {
-            case ShapeType.Rock:
-                if (directionState == 0)
-                    ChangeStateToScissors();
-                if (directionState == 1)
-                    ChangeStateToPaper();
-                break;
+        int currentShape = (int)shapeType;
 
-            case ShapeType.Paper:
-                if (directionState == 0)
-                    ChangeStateToRock();
-                if (directionState == 1)
-                    ChangeStateToScissors();
-                break;
+        if (directionState == 0)
+            currentShape--;
+        else
+            currentShape++;
 
-            case ShapeType.Scissors:
-                if (directionState == 0)
-                    ChangeStateToPaper();
-                if (directionState == 1)
-                    ChangeStateToRock();
-                break;
-        }
+        if (currentShape < 0)
+            currentShape = 2;
+
+        if (currentShape > 2)
+            currentShape = 0;
+
+        CmdChangeShape((ShapeType)currentShape);
     }
 
-    private void ChangeStateToRock()
+    [Command]
+    private void CmdChangeShape(ShapeType newShape)
     {
-        rockModel.SetActive(true);
-        paperModel.SetActive(false);
-        scissorsModel.SetActive(false);
-
-        shapeType = ShapeType.Rock;
+        shapeType = newShape;
     }
 
-    private void ChangeStateToPaper()
+    private void OnShapeChanged(ShapeType oldShape, ShapeType newShape)
     {
-        rockModel.SetActive(false);
-        paperModel.SetActive(true);
-        scissorsModel.SetActive(false);
-
-        shapeType = ShapeType.Paper;
+        UpdateModel();
     }
 
-    private void ChangeStateToScissors()
+    private void UpdateModel()
     {
-        rockModel.SetActive(false);
-        paperModel.SetActive(false);
-        scissorsModel.SetActive(true);
-
-        shapeType = ShapeType.Scissors;
+        rockModel.SetActive(shapeType == ShapeType.Rock);
+        paperModel.SetActive(shapeType == ShapeType.Paper);
+        scissorsModel.SetActive(shapeType == ShapeType.Scissors);
     }
 }
