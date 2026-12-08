@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7741963664181210899}
   - component: {fileID: 932561189875641034}
+  - component: {fileID: 4349027736775753381}
   - component: {fileID: -4499986452128624156}
   - component: {fileID: 5889502372070350398}
   - component: {fileID: 5730696509789331527}
@@ -53,8 +54,42 @@ MonoBehaviour:
   sceneId: 0
   _assetId: 1925788971
   serverOnly: 0
-  visibility: 0
+  visibility: 2
   hasSpawned: 0
+--- !u!114 &4349027736775753381
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6613699644104992356}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8ff3ba0becae47b8b9381191598957c8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Mirror.Components::Mirror.NetworkTransformReliable
+  syncDirection: 1
+  syncMode: 0
+  syncInterval: 0
+  target: {fileID: 7741963664181210899}
+  syncPosition: 1
+  syncRotation: 1
+  syncScale: 0
+  onlySyncOnChange: 1
+  compressRotation: 1
+  interpolatePosition: 1
+  interpolateRotation: 1
+  interpolateScale: 1
+  coordinateSpace: 0
+  timelineOffset: 1
+  showGizmos: 0
+  showOverlay: 0
+  overlayColor: {r: 0, g: 0, b: 0, a: 0.5}
+  onlySyncOnChangeCorrectionMultiplier: 2
+  useFixedUpdate: 0
+  rotationSensitivity: 0.01
+  positionPrecision: 0.01
+  scalePrecision: 0.01
 --- !u!114 &-4499986452128624156
 MonoBehaviour:
   m_ObjectHideFlags: 0
