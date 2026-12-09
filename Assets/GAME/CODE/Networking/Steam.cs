@@ -31,6 +31,10 @@ namespace Game
         [SerializeField] private Button buttonPrefab;
         [SerializeField] private Transform buttonContainer;
 
+        [Header("PlayerList")]
+        [SerializeField] private Button playerButtonPrefab;
+        [SerializeField] private Transform playerButtonContainer;
+
         private void Start()
         {
             Debug.Log(SteamManager.Initialized ?

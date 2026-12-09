@@ -17,10 +17,11 @@ namespace Game
         [Header("Data")]
         [SerializeField] private GameObject lobbyList;
         [SerializeField] private GameObject lobbyNamePrefab;
+        [SerializeField] private GameObject playerInLobbyList;
 
         [Header("Ready")]
         private bool isReady;
-        [SerializeField] private Button readyButton;
+        //[SerializeField] private Button readyButton;
         [SerializeField] private Button startButton;
 
         private Callback<LobbyChatUpdate_t> m_LobbyStatusUpdate; // Lobby status update (join/leave/kick/etc.)
@@ -76,39 +77,57 @@ namespace Game
 
         private void HandleLobbyJoin()
         {
-            GameObject lobbyPlayerName = Instantiate(lobbyNamePrefab, transform.position, Quaternion.identity);
-            lobbyPlayerName.GetComponent<TextMeshProUGUI>().text = "lol";
-            lobbyPlayerName.transform.SetParent(lobbyList.transform, true);
+            UpdateLobbyList();
             UpdateMemberStatus();
+        }
+
+        private void UpdateLobbyList()
+        {
+            // Clear existing entries
+            foreach (Transform child in playerInLobbyList.transform)
+            {
+                Destroy(child.gameObject);
+            }
+
+            int memberCount = SteamMatchmaking.GetNumLobbyMembers(steamManager.ActiveLobbyId);
+
+            for (int i = 0; i < memberCount; i++)
+            {
+                CSteamID memberID = SteamMatchmaking.GetLobbyMemberByIndex(steamManager.ActiveLobbyId, i);
+
+                string memberName = SteamFriends.GetFriendPersonaName(memberID);
+
+                GameObject lobbyPlayerName = Instantiate(lobbyNamePrefab, playerInLobbyList.transform);
+
+                lobbyPlayerName.GetComponent<TextMeshProUGUI>().text = memberName;
+            }
         }
 
         private void UpdateMemberStatus()
         {
             int memberCount = SteamMatchmaking.GetNumLobbyMembers(steamManager.ActiveLobbyId);
-            bool allReady = true;
+
+            bool allReady = memberCount > 0;
+
             for (int i = 0; i < memberCount; i++)
             {
                 CSteamID memberID = SteamMatchmaking.GetLobbyMemberByIndex(steamManager.ActiveLobbyId, i);
+
                 string memberName = SteamFriends.GetFriendPersonaName(memberID);
                 string ready = SteamMatchmaking.GetLobbyMemberData(steamManager.ActiveLobbyId, memberID, "ready");
-                string readyStr = (ready == "Yes") ? "Ready" : " Not Ready";
-                Debug.Log($"  {i + 1}. {memberName}  {readyStr}");
-                if (ready != "Yes") allReady = false;
+
+                bool isMemberReady = ready == "Yes";
+
+                if (!isMemberReady)
+                    allReady = false;
+
+                Debug.Log($"{memberName} - {(isMemberReady ? "Ready" : "Not Ready")}");
             }
 
-            // Enable start button
-            if (allReady)
-            {
-                // Check if player owns lobby
-                if (SteamMatchmaking.GetLobbyOwner(steamManager.ActiveLobbyId) == SteamUser.GetSteamID())
-                {
-                    startButton.interactable = true;
-                }
-            }
-            else
-            {
-                startButton.interactable = false;
-            }
+            // Only the lobby owner can start the game
+            bool isLobbyOwner = SteamMatchmaking.GetLobbyOwner(steamManager.ActiveLobbyId) == SteamUser.GetSteamID();
+
+            startButton.interactable = allReady && isLobbyOwner;
         }
 
         public void StartGame()
@@ -121,7 +140,12 @@ namespace Game
         {
             if (Keyboard.current.spaceKey.wasPressedThisFrame)
             {
-                StartGame(); //test
+                //StartGame(); //test
+
+                GameObject lobbyPlayerName = Instantiate(lobbyNamePrefab, transform.position, Quaternion.identity);
+                lobbyPlayerName.GetComponent<TextMeshProUGUI>().text = "lol";
+                lobbyPlayerName.transform.SetParent(lobbyList.transform, true);
+                UpdateMemberStatus();
             }
         }
     }
