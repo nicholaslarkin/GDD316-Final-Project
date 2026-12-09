@@ -1143,7 +1143,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: People In Lobby
+  m_text: Lobbies
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: feda34c6ce0c79145b2a7fafc905acc9, type: 2}
   m_sharedMaterial: {fileID: -5568663366353684164, guid: feda34c6ce0c79145b2a7fafc905acc9, type: 2}
@@ -14158,6 +14158,8 @@ MonoBehaviour:
   joinLobbyMenu: {fileID: 1661065119}
   buttonPrefab: {fileID: 1750892252641883582, guid: b4198fc9d12ed824eab4593e60d65825, type: 3}
   buttonContainer: {fileID: 604655637}
+  playerButtonPrefab: {fileID: 1750892252641883582, guid: b4198fc9d12ed824eab4593e60d65825, type: 3}
+  playerButtonContainer: {fileID: 23491632}
 --- !u!4 &1654897754
 Transform:
   m_ObjectHideFlags: 0
@@ -14187,7 +14189,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: '::'
   lobbyList: {fileID: 23491631}
   lobbyNamePrefab: {fileID: 5573331830323840693, guid: 9c71861b6a1e854488dbeb193113f6dd, type: 3}
-  readyButton: {fileID: 0}
+  playerInLobbyList: {fileID: 23491631}
   startButton: {fileID: 1066692842}
 --- !u!1001 &1660524914
 PrefabInstance:
@@ -14276,7 +14278,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &1661065120
 MonoBehaviour:
   m_ObjectHideFlags: 0
