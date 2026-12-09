@@ -74,18 +74,20 @@ public class Player : NetworkBehaviour
         if (Keyboard.current.eKey.wasPressedThisFrame)
             ShapeChange(1);
 
-
+        scoreText.text = score.ToString();
     }
 
-    private void OnCollisionEnter(Collision collision)
+    private void OnTriggerEnter(Collider collider)
     {
-        Player otherPlayer = collision.gameObject.GetComponent<Player>();
+        if (collider.gameObject.layer != LayerMask.NameToLayer("PlayerHitbox"))
+            return;
+
+        Player otherPlayer = collider.gameObject.GetComponent<Player>();
 
         if (this.shapeType == ShapeType.Paper && otherPlayer.shapeType == ShapeType.Rock ||
             this.shapeType == ShapeType.Scissors && otherPlayer.shapeType == ShapeType.Paper ||
             this.shapeType == ShapeType.Rock && otherPlayer.shapeType == ShapeType.Scissors)
         {
-            score++;
             CmdScoreChange(score);
             otherPlayer.TeleportAfterDeath();
         }

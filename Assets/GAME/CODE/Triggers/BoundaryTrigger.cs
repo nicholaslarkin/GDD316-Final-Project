@@ -6,19 +6,22 @@ public class BoundaryTrigger : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
+        if (other.gameObject.layer != LayerMask.NameToLayer("BoundaryHitbox"))
+            return;
+
         if (teleportSpot.x == 0)
         {
-            teleportSpot.x = other.transform.position.x;
+            teleportSpot.x = other.transform.parent.position.x;
         }
         if (teleportSpot.y == 0)
         {
-            teleportSpot.y = other.transform.position.y;
+            teleportSpot.y = other.transform.parent.position.y;
         }
         if (teleportSpot.z == 0)
         {
-            teleportSpot.z = other.transform.position.z;
+            teleportSpot.z = other.transform.parent.position.z;
         }
 
-        other.transform.position = new Vector3(teleportSpot.x, teleportSpot.y, teleportSpot.z);
+        other.transform.parent.position = new Vector3(teleportSpot.x, teleportSpot.y, teleportSpot.z);
     }
 }
