@@ -23,5 +23,6 @@ public class BoundaryTrigger : MonoBehaviour
         }
 
         other.transform.parent.position = new Vector3(teleportSpot.x, teleportSpot.y, teleportSpot.z);
+        Debug.Log("roar");
     }
 }
