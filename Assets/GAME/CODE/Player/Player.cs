@@ -1,4 +1,8 @@
+using Game;
 using Mirror;
+using Mirror.Examples.EdgegapLobby;
+using Steamworks;
+using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -11,25 +15,46 @@ public enum ShapeType
 
 public class Player : NetworkBehaviour
 {
+    private Steam steamManager;
+
     [SerializeField] private float moveSpeed;
     [SerializeField] private float rotationSpeed;
 
     [Header("Speed")]
     [SerializeField] private float debugSpeed;
 
+    [Header("Starting Point")]
+    [SerializeField] private float minStartingPointX;
+    [SerializeField] private float maxStartingPointX;
+    [SerializeField] private float minStartingPointZ;
+    [SerializeField] private float maxStartingPointZ;
+
     [Header("Models")]
     [SerializeField] private GameObject rockModel;
     [SerializeField] private GameObject paperModel;
     [SerializeField] private GameObject scissorsModel;
+
+    [Header("UI")]
+    [SerializeField] private TextMeshProUGUI lobbyPlayerName;
+    [SerializeField] private TextMeshProUGUI scoreText;
 
     private Rigidbody rb;
 
     [SyncVar(hook = nameof(OnShapeChanged))]
     [SerializeField] private ShapeType shapeType = ShapeType.Rock;
 
+    [SyncVar(hook = nameof(OnScoreChanged))]
+    [SerializeField] private int score;
+
+    [SyncVar(hook = nameof(OnSteamIDChanged))]
+    public ulong steamID;
+
     private void Awake()
     {
         rb = GetComponent<Rigidbody>();
+
+        steamManager = FindAnyObjectByType<Steam>();
+        if (steamManager == null) this.enabled = false;
     }
 
     private void Update()
@@ -48,19 +73,46 @@ public class Player : NetworkBehaviour
 
         if (Keyboard.current.eKey.wasPressedThisFrame)
             ShapeChange(1);
+
+
     }
 
     private void OnCollisionEnter(Collision collision)
     {
         Player otherPlayer = collision.gameObject.GetComponent<Player>();
 
-        if (this.shapeType == ShapeType.Rock && otherPlayer.shapeType == ShapeType.Paper ||
-            this.shapeType == ShapeType.Paper && otherPlayer.shapeType == ShapeType.Scissors ||
-            this.shapeType == ShapeType.Scissors && otherPlayer.shapeType == ShapeType.Rock)
-            Destroy(this.gameObject);
+        if (this.shapeType == ShapeType.Paper && otherPlayer.shapeType == ShapeType.Rock ||
+            this.shapeType == ShapeType.Scissors && otherPlayer.shapeType == ShapeType.Paper ||
+            this.shapeType == ShapeType.Rock && otherPlayer.shapeType == ShapeType.Scissors)
+        {
+            score++;
+            CmdScoreChange(score);
+            otherPlayer.TeleportAfterDeath();
+        }
 
         if (this.shapeType == otherPlayer.shapeType)
             Debug.Log("Bonk!");
+    }
+
+    [Command]
+    private void CmdScoreChange(int newScore)
+    {
+        score = newScore;
+    }
+
+    private void OnScoreChanged(int oldScore, int newScore)
+    {
+        score++;
+    }
+
+    public override void OnStartServer()
+    {
+        base.OnStartServer();
+
+        steamID = GetComponent<NetworkIdentity>()
+            .connectionToClient.authenticationData is CSteamID id
+                ? id.m_SteamID
+                : 0;
     }
 
     private void Movement()
@@ -107,5 +159,29 @@ public class Player : NetworkBehaviour
         rockModel.SetActive(shapeType == ShapeType.Rock);
         paperModel.SetActive(shapeType == ShapeType.Paper);
         scissorsModel.SetActive(shapeType == ShapeType.Scissors);
+    }
+
+    private void OnSteamIDChanged(ulong oldID, ulong newID)
+    {
+        UpdatePlayerName();
+    }
+
+    private void UpdatePlayerName()
+    {
+        /*if (steamID == 0) return;
+
+        CSteamID id = new CSteamID(steamID);
+
+        string memberName = SteamFriends.GetFriendPersonaName(id);*/
+
+        lobbyPlayerName.text = SteamFriends.GetPersonaName();
+    }
+
+    private void TeleportAfterDeath()
+    {
+        float startingPointX = Random.Range(minStartingPointX, maxStartingPointX);
+        float startingPointZ = Random.Range(minStartingPointZ, maxStartingPointZ);
+
+        rb.position = new Vector3(startingPointX, rb.position.y, startingPointZ);
     }
 }
